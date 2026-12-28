@@ -1,0 +1,60 @@
+<Project>
+
+  <!--
+    dotnet msbuild build\Dist.proj -t:Setups        the setup program for each platform, in artifacts\setup\<platform>
+    dotnet msbuild build\Dist.proj -t:Apps          Pluperfect Installer for each platform, in artifacts\<platform>\app
+    dotnet msbuild build\Dist.proj -t:Installers    Pluperfect Installer's own installers, in artifacts\dist
+    Add -p:Version=1.0.0 to give the version.
+  -->
+  <PropertyGroup>
+    <Root>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</Root>
+    <Artifacts>$(Root)artifacts/</Artifacts>
+    <Runtimes Condition="'$(Runtimes)' == ''">win-x64;linux-x64;osx-x64</Runtimes>
+    <SingleFile>--self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true</SingleFile>
+    <VersionProperty Condition="'$(Version)' != ''">-p:Version=$(Version)</VersionProperty>
+    <VersionOption Condition="'$(Version)' != ''">--version $(Version)</VersionOption>
+    <HostRuntime Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</HostRuntime>
+    <HostRuntime Condition="$([MSBuild]::IsOSPlatform('OSX'))">osx-x64</HostRuntime>
+    <HostRuntime Condition="'$(HostRuntime)' == ''">linux-x64</HostRuntime>
+    <HostExe Condition="$([MSBuild]::IsOSPlatform('Windows'))">.exe</HostExe>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Runtime Include="$(Runtimes)" />
+  </ItemGroup>
+
+  <Target Name="Setups">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="_Setup" Properties="Rid=%(Runtime.Identity)" />
+  </Target>
+
+  <Target Name="_Setup">
+    <Message Text="── Publishing the setup program / $(Rid) ──" Importance="High" />
+    <RemoveDir Directories="$(Artifacts)setup/$(Rid)" />
+    <Exec Command="dotnet publish &quot;$(Root)src/Pluperfect.Installer.SetupApp/Pluperfect.Installer.SetupApp.csproj&quot; -c Release -r $(Rid) $(SingleFile) $(VersionProperty) -p:DebugType=none -o &quot;$(Artifacts)setup/$(Rid)&quot; --nologo" />
+  </Target>
+
+  <Target Name="Apps" DependsOnTargets="Setups">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="_App" Properties="Rid=%(Runtime.Identity)" />
+  </Target>
+
+  <Target Name="_App">
+    <PropertyGroup>
+      <App>$(Artifacts)$(Rid)/app</App>
+    </PropertyGroup>
+    <ItemGroup>
+      <SetupProgram Include="$(Artifacts)setup/**/*" />
+    </ItemGroup>
+
+    <Message Text="── Publishing Pluperfect Installer / $(Rid) ──" Importance="High" />
+    <RemoveDir Directories="$(App)" />
+    <Exec Command="dotnet publish &quot;$(Root)src/Pluperfect.Installer.Authoring/Pluperfect.Installer.Authoring.csproj&quot; -c Release -r $(Rid) --self-contained $(VersionProperty) -p:DebugType=none -o &quot;$(App)&quot; --nologo" />
+    <Exec Command="dotnet publish &quot;$(Root)src/Pluperfect.Installer.Cli/Pluperfect.Installer.Cli.csproj&quot; -c Release -r $(Rid) --self-contained $(VersionProperty) -p:DebugType=none -o &quot;$(App)&quot; --nologo" />
+    <Copy SourceFiles="@(SetupProgram)" DestinationFolder="$(App)/setup/%(RecursiveDir)" />
+  </Target>
+
+  <Target Name="Installers" DependsOnTargets="Apps">
+    <Message Text="── Making Pluperfect Installer's installers ──" Importance="High" />
+    <Exec Command="&quot;$(Artifacts)$(HostRuntime)/app/pluperfect-installer$(HostExe)&quot; build &quot;$(Root)Pluperfect.Installer.installer&quot; $(VersionOption)" />
+  </Target>
+
+</Project>

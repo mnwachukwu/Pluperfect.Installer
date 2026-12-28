@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pluperfect Installer: the app that makes a project file, previews its installer, and makes the installers. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Product>Pluperfect Installer</Product>
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-x64</RuntimeIdentifiers>
+    <!-- Always on, as a single-file publish turns it on; otherwise that publish changes the lock file. -->
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <Import Project="..\..\build\Icons.targets" />
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pluperfect.Installer.Setup\Pluperfect.Installer.Setup.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(IconPng)" LogicalName="icon.png" />
+  </ItemGroup>
+
+</Project>

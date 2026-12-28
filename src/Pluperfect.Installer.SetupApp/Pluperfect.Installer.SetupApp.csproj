@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The program at the front of every offline installer, which reads the app it installs from what it carries. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-x64</RuntimeIdentifiers>
+    <!-- Always on, as a single-file publish turns it on; otherwise that publish changes the lock file. -->
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- 512 KiB, which WindowsIcon fills with the app's own icon. -->
+    <IconPadTo>524288</IconPadTo>
+  </PropertyGroup>
+
+  <Import Project="..\..\build\Icons.targets" />
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pluperfect.Installer.Setup\Pluperfect.Installer.Setup.csproj" />
+  </ItemGroup>
+
+</Project>

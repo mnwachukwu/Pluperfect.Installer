@@ -1,0 +1,84 @@
+<Project>
+
+  <!-- The program's .ico, made from a 256 by 256 PNG. With IconPadTo, the PNG is padded to that many bytes, which leaves
+       WindowsIcon room to put an app's own icon in its place. -->
+  <PropertyGroup>
+    <IconPng Condition="'$(IconPng)' == ''">$(MSBuildThisFileDirectory)..\art\icon.png</IconPng>
+    <IconIco>$(BaseIntermediateOutputPath)icon\$(MSBuildProjectName).ico</IconIco>
+    <ApplicationIcon>$(IconIco)</ApplicationIcon>
+    <!-- Each window sets its own icon, so Avalonia does not also carry this .ico as a resource. -->
+    <AvaloniaIncludeApplicationIconAsWindowIcon>false</AvaloniaIncludeApplicationIconAsWindowIcon>
+  </PropertyGroup>
+
+  <UsingTask TaskName="WriteIco" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Png ParameterType="System.String" Required="true" />
+      <Ico ParameterType="System.String" Required="true" />
+      <PadTo ParameterType="System.Int32" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        byte[] png = File.ReadAllBytes(Png);
+        bool square = png.Length >= 33 && png[1] == 'P' && png[2] == 'N' && png[3] == 'G'
+            && ((png[16] << 24) | (png[17] << 16) | (png[18] << 8) | png[19]) == 256
+            && ((png[20] << 24) | (png[21] << 16) | (png[22] << 8) | png[23]) == 256;
+        if (!square)
+        {
+            Log.LogError(Png + " has to be a PNG of 256 by 256 pixels.");
+            return false;
+        }
+
+        if (PadTo > 0)
+        {
+            // An ancillary chunk of zeros, "plPd", just before IEND, which is always the last 12 bytes.
+            int extra = PadTo - png.Length - 12;
+            if (extra < 0)
+            {
+                Log.LogError(Png + " is " + png.Length + " bytes, more than the " + PadTo + " it is padded to.");
+                return false;
+            }
+
+            int end = png.Length - 12;
+            byte[] padded = new byte[PadTo];
+            Array.Copy(png, padded, end);
+            WriteBigEndian(padded, end, (uint)extra);
+            padded[end + 4] = (byte)'p'; padded[end + 5] = (byte)'l'; padded[end + 6] = (byte)'P'; padded[end + 7] = (byte)'d';
+            WriteBigEndian(padded, end + 8 + extra, Crc(padded, end + 4, 4 + extra));
+            Array.Copy(png, end, padded, end + 12 + extra, 12);
+            png = padded;
+        }
+
+        byte[] ico = new byte[22 + png.Length];
+        ico[2] = 1; ico[4] = 1; ico[10] = 1; ico[12] = 32;
+        BitConverter.GetBytes((uint)png.Length).CopyTo(ico, 14);
+        ico[18] = 22;
+        png.CopyTo(ico, 22);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(Ico)));
+        File.WriteAllBytes(Ico, ico);
+
+        void WriteBigEndian(byte[] into, int at, uint value)
+        {
+            into[at] = (byte)(value >> 24); into[at + 1] = (byte)(value >> 16); into[at + 2] = (byte)(value >> 8); into[at + 3] = (byte)value;
+        }
+
+        uint Crc(byte[] bytes, int start, int count)
+        {
+            uint crc = 0xFFFFFFFF;
+            for (int i = start; i < start + count; i++)
+            {
+                crc ^= bytes[i];
+                for (int bit = 0; bit < 8; bit++) crc = (crc & 1) != 0 ? 0xEDB88320 ^ (crc >> 1) : crc >> 1;
+            }
+
+            return ~crc;
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="MakeIcon" BeforeTargets="CoreCompile" Inputs="$(IconPng);$(MSBuildThisFileFullPath)" Outputs="$(IconIco)">
+    <WriteIco Png="$(IconPng)" Ico="$(IconIco)" PadTo="$([MSBuild]::ValueOrDefault('$(IconPadTo)', '0'))" />
+  </Target>
+
+</Project>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Making an offline installer, and installing, updating, repairing, and uninstalling an app from one. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-x64</RuntimeIdentifiers>
+    <!-- Always on, as a single-file publish turns it on; otherwise that publish changes the lock file. -->
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Info.plist" LogicalName="Info.plist" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pluperfect.Installer.Setup" />
+    <InternalsVisibleTo Include="Pluperfect.Installer.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The installer's window and what it does, which the setup program runs and the authoring app previews. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-x64</RuntimeIdentifiers>
+    <!-- Always on, as a single-file publish turns it on; otherwise that publish changes the lock file. -->
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+    <!-- A binding to a missing property fails the build; every binding scope needs an x:DataType. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pluperfect.Installer\Pluperfect.Installer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pluperfect.Installer.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="lang\*.json" LogicalName="lang/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

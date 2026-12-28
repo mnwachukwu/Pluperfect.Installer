@@ -1,0 +1,352 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:System"
+        xmlns:views="using:Pluperfect.Installer.Setup.Views"
+        xmlns:vm="using:Pluperfect.Installer.Authoring.ViewModels"
+        x:Class="Pluperfect.Installer.Authoring.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding Title}"
+        Width="1360" Height="820" MinWidth="1080" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="fonts:Inter#Inter"
+        FontSize="14">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
+  </Window.KeyBindings>
+
+  <Window.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,12,0,4" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.column">
+      <Setter Property="Opacity" Value="0.7" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="StackPanel.page">
+      <Setter Property="Margin" Value="24,16,24,24" />
+      <Setter Property="MaxWidth" Value="760" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="_File">
+        <MenuItem Header="_New" Command="{Binding NewCommand}" InputGesture="Ctrl+N" />
+        <MenuItem Header="_Open…" Command="{Binding OpenProjectCommand}" InputGesture="Ctrl+O" />
+        <MenuItem Header="_Save" Command="{Binding SaveCommand}" InputGesture="Ctrl+S" />
+        <MenuItem Header="Save _As…" Command="{Binding SaveAsCommand}" InputGesture="Ctrl+Shift+S" />
+        <Separator />
+        <MenuItem Header="E_xit" Click="Exit" />
+      </MenuItem>
+    </Menu>
+
+    <Border DockPanel.Dock="Bottom" Padding="16,6" Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+      <TextBlock Text="{Binding ProblemSummary}" FontSize="12" />
+    </Border>
+
+    <Grid ColumnDefinitions="*,Auto">
+
+      <TabControl TabStripPlacement="Left" Padding="0">
+
+        <TabItem Header="App">
+          <ScrollViewer>
+            <StackPanel Classes="page">
+              <TextBlock Classes="heading" Text="The app" />
+              <TextBlock Classes="label" Text="Name" />
+              <TextBox Text="{Binding Project.Name}" PlaceholderText="My App" />
+              <TextBlock Classes="hint" Text="What people see in the installer, in the menu, and in the list of installed apps." />
+              <TextBlock Classes="label" Text="Publisher" />
+              <TextBox Text="{Binding Project.Publisher}" />
+              <TextBlock Classes="hint" Text="Your name, or your company's. The installer shows it under the app's name." />
+              <TextBlock Classes="label" Text="Version" />
+              <TextBox Text="{Binding Project.Version}" PlaceholderText="1.0.0" />
+              <TextBlock Classes="hint" Text="A build server can give another version when it makes the installers." />
+              <TextBlock Classes="label" Text="ID" />
+              <TextBox Text="{Binding Project.Id}" PlaceholderText="myapp" />
+              <TextBlock Classes="hint" Text="A short name in lowercase letters, digits, and hyphens. It names the install's records, and the app's folder on Linux. Keep it the same from one version to the next, so an installer finds the install it updates." />
+              <TextBlock Classes="label" Text="Identifier" />
+              <TextBox Text="{Binding Project.Identifier}" PlaceholderText="com.example.myapp" />
+              <TextBlock Classes="hint" Text="A reverse-domain name, which macOS knows the app by." />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Look">
+          <ScrollViewer>
+            <StackPanel Classes="page">
+              <TextBlock Classes="heading" Text="How the installer looks" />
+              <TextBlock Classes="label" Text="Icon" />
+              <DockPanel>
+                <Image DockPanel.Dock="Left" Source="{Binding Project.IconImage}" Width="40" Height="40" Margin="0,0,12,0" />
+                <Button DockPanel.Dock="Right" Content="Choose…" Command="{Binding Project.ChooseIconCommand}" Margin="8,0,0,0" />
+                <TextBox Text="{Binding Project.Icon}" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Classes="hint" Text="A PNG of 256 by 256 pixels. The installer, the app's shortcuts, and its files wear it." />
+              <TextBlock Classes="label" Text="Accent color" />
+              <DockPanel>
+                <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="6" Margin="0,0,12,0" Background="{Binding Project.AccentBrush}"
+                        BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+                <TextBox Text="{Binding Project.Accent}" PlaceholderText="#4FC3F7" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Classes="hint" Text="The color of the main button and the checkboxes. Leave it empty for the computer's own." />
+              <TextBlock Classes="label" Text="Theme" />
+              <ComboBox ItemsSource="{x:Static vm:ProjectViewModel.Themes}" SelectedItem="{Binding Project.Theme}" MinWidth="200" />
+              <TextBlock Classes="hint" Text="Computer follows the light or dark setting of the computer the app is installed on." />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Files">
+          <ScrollViewer>
+            <StackPanel Classes="page">
+              <TextBlock Classes="heading" Text="What the installers put on the computer" />
+              <TextBlock Classes="label" Text="Make installers for" />
+              <ItemsControl ItemsSource="{Binding Project.Platforms}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="24" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FileList">
+                    <CheckBox Content="{Binding Title}" IsChecked="{Binding Included}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <TabControl ItemsSource="{Binding Project.FileLists}" Margin="0,16,0,0" Padding="0,12,0,0">
+                <TabControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FileList">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </TabControl.ItemTemplate>
+                <TabControl.ContentTemplate>
+                  <DataTemplate x:DataType="vm:FileList">
+                    <StackPanel Spacing="4">
+                      <StackPanel IsVisible="{Binding IsPlatform}" Margin="0,0,0,12">
+                        <TextBlock Classes="label" Text="The program that starts the app" />
+                        <TextBox Text="{Binding Program}" PlaceholderText="{Binding ProgramHint}" />
+                        <TextBlock Classes="hint" Text="Its path in the app's folder." />
+                        <TextBlock Classes="hint" IsVisible="{Binding IsMac}"
+                                   Text="Add a .app to install it as it is. Otherwise add the app's files and name its program here, and the installer makes the .app around them." />
+                      </StackPanel>
+                      <Grid ColumnDefinitions="2*,*,*,32" ColumnSpacing="8">
+                        <TextBlock Classes="column" Text="File or folder" />
+                        <TextBlock Classes="column" Grid.Column="1" Text="Goes in" />
+                        <TextBlock Classes="column" Grid.Column="2" Text="Part" />
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Files}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:SourceRow">
+                            <Grid ColumnDefinitions="2*,*,*,32" ColumnSpacing="8" Margin="0,0,0,6">
+                              <TextBox Text="{Binding From}" />
+                              <TextBox Grid.Column="1" Text="{Binding To}" PlaceholderText="the app's folder" />
+                              <TextBox Grid.Column="2" Text="{Binding Part}" PlaceholderText="every install" />
+                              <Button Grid.Column="3" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove" Padding="0"
+                                      Width="32" HorizontalContentAlignment="Center" AutomationProperties.Name="Remove" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                        <Button Content="Add files…" Command="{Binding AddFilesCommand}" />
+                        <Button Content="Add a folder…" Command="{Binding AddFolderCommand}" />
+                      </StackPanel>
+                      <TextBlock Classes="hint" Text="A folder's contents go in the folder named under Goes in, which is a folder in the app's own. Name a part to install those files only when the person keeps that part chosen." />
+                    </StackPanel>
+                  </DataTemplate>
+                </TabControl.ContentTemplate>
+              </TabControl>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Parts">
+          <ScrollViewer>
+            <StackPanel Classes="page" Spacing="4">
+              <TextBlock Classes="heading" Text="Parts the person can leave out" />
+              <TextBlock Classes="hint" Text="Files that name a part are installed only when the person keeps it chosen. Leave this empty when every install is the same." />
+              <Grid ColumnDefinitions="*,*,2*,80,32" ColumnSpacing="8" Margin="0,12,0,0">
+                <TextBlock Classes="column" Text="ID" />
+                <TextBlock Classes="column" Grid.Column="1" Text="Name" />
+                <TextBlock Classes="column" Grid.Column="2" Text="Description" />
+                <TextBlock Classes="column" Grid.Column="3" Text="Chosen" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Project.Parts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PartRow">
+                    <Grid ColumnDefinitions="*,*,2*,80,32" ColumnSpacing="8" Margin="0,0,0,6">
+                      <TextBox Text="{Binding Id}" PlaceholderText="samples" />
+                      <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="Samples" />
+                      <TextBox Grid.Column="2" Text="{Binding Description}" />
+                      <CheckBox Grid.Column="3" IsChecked="{Binding Selected}" AutomationProperties.Name="Chosen" />
+                      <Button Grid.Column="4" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove" Padding="0"
+                              Width="32" HorizontalContentAlignment="Center" AutomationProperties.Name="Remove" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="Add a part" Command="{Binding Project.AddPartCommand}" HorizontalAlignment="Left" />
+              <TextBlock Classes="hint" Text="An ID is lowercase letters, digits, and hyphens. Chosen means the part is ticked when the installer opens." />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Shortcuts">
+          <ScrollViewer>
+            <StackPanel Classes="page" Spacing="4">
+              <TextBlock Classes="heading" Text="Shortcuts" />
+              <TextBlock Classes="hint" Text="Where each program can be started from. The person installing can still turn off the menu or the desktop." />
+              <Grid ColumnDefinitions="*,*,80,80,32" ColumnSpacing="8" Margin="0,12,0,0">
+                <TextBlock Classes="column" Text="Name" />
+                <TextBlock Classes="column" Grid.Column="1" Text="Program" />
+                <TextBlock Classes="column" Grid.Column="2" Text="Menu" />
+                <TextBlock Classes="column" Grid.Column="3" Text="Desktop" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Project.Shortcuts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ShortcutRow">
+                    <Grid ColumnDefinitions="*,*,80,80,32" ColumnSpacing="8" Margin="0,0,0,6">
+                      <TextBox Text="{Binding Name}" />
+                      <TextBox Grid.Column="1" Text="{Binding Program}" PlaceholderText="MyApp" />
+                      <CheckBox Grid.Column="2" IsChecked="{Binding Menu}" AutomationProperties.Name="Menu" />
+                      <CheckBox Grid.Column="3" IsChecked="{Binding Desktop}" AutomationProperties.Name="Desktop" />
+                      <Button Grid.Column="4" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove" Padding="0"
+                              Width="32" HorizontalContentAlignment="Center" AutomationProperties.Name="Remove" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="Add a shortcut" Command="{Binding Project.AddShortcutCommand}" HorizontalAlignment="Left" />
+              <TextBlock Classes="hint" Text="A program is its path in the app's folder. On Windows, .exe can be left off, so one name serves every platform. Desktop shortcuts are made on Windows; on macOS the menu is Applications." />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="File types">
+          <ScrollViewer>
+            <StackPanel Classes="page" Spacing="4">
+              <TextBlock Classes="heading" Text="Files the app opens" />
+              <TextBlock Classes="hint" Text="These files open in the app's program. An app the computer already opens them with stays the one that does." />
+              <Grid ColumnDefinitions="120,*,*,32" ColumnSpacing="8" Margin="0,12,0,0">
+                <TextBlock Classes="column" Text="Extension" />
+                <TextBlock Classes="column" Grid.Column="1" Text="Description" />
+                <TextBlock Classes="column" Grid.Column="2" Text="MIME type" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Project.FileTypes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FileTypeRow">
+                    <Grid ColumnDefinitions="120,*,*,32" ColumnSpacing="8" Margin="0,0,0,6">
+                      <TextBox Text="{Binding Extension}" PlaceholderText=".myapp" />
+                      <TextBox Grid.Column="1" Text="{Binding Description}" PlaceholderText="My App project" />
+                      <TextBox Grid.Column="2" Text="{Binding MimeType}" PlaceholderText="made for the app" />
+                      <Button Grid.Column="3" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove" Padding="0"
+                              Width="32" HorizontalContentAlignment="Center" AutomationProperties.Name="Remove" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Content="Add a file type" Command="{Binding Project.AddFileTypeCommand}" HorizontalAlignment="Left" />
+              <TextBlock Classes="hint" Text="Give a MIME type only when the files have a standard one, such as audio/ogg. Linux uses it." />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Options">
+          <ScrollViewer>
+            <StackPanel Classes="page">
+              <TextBlock Classes="heading" Text="Options" />
+              <TextBlock Classes="label" Text="License" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Choose…" Command="{Binding Project.ChooseLicenseCommand}" Margin="8,0,0,0" />
+                <TextBox Text="{Binding Project.License}" />
+              </DockPanel>
+              <TextBlock Classes="hint" Text="A text file the person reads before a first install. Leave it empty for none." />
+              <CheckBox Content="Offer to open the app when the install finishes" IsChecked="{Binding Project.OpenWhenFinished}" Margin="0,16,0,0" />
+              <CheckBox Content="Install and uninstall with no window when asked to on a command line" IsChecked="{Binding Project.QuietInstall}" />
+              <TextBlock Classes="label" Text="Linux menu categories" />
+              <TextBox Text="{Binding Project.LinuxCategories}" PlaceholderText="Utility;" />
+              <TextBlock Classes="hint" Text="Where the app goes in the Linux applications menu, separated by semicolons." />
+              <TextBlock Classes="label" Text="Installers go in" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Choose…" Command="{Binding Project.ChooseOutputFolderCommand}" Margin="8,0,0,0" />
+                <TextBox Text="{Binding Project.OutputFolder}" PlaceholderText="dist" />
+              </DockPanel>
+              <TextBlock Classes="label" Text="Installer names start with" />
+              <TextBox Text="{Binding Project.FileName}" PlaceholderText="the app's ID" />
+              <TextBlock Classes="hint" Text="The version, the platform, and Setup follow it, as in myapp-1.0.0-win-x64-Setup.exe." />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Build">
+          <ScrollViewer>
+            <StackPanel Classes="page">
+              <TextBlock Classes="heading" Text="Make the installers" />
+              <TextBlock Classes="label" Text="Setup programs" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Choose…" Command="{Binding ChooseSetupProgramsCommand}" Margin="8,0,0,0" />
+                <TextBox Text="{Binding SetupPrograms}" />
+              </DockPanel>
+              <TextBlock Classes="hint" Text="The folder with a setup program for each platform, which comes with Pluperfect Installer." />
+              <TextBlock Classes="label" Text="To fix first" IsVisible="{Binding HasProblems}" />
+              <ItemsControl ItemsSource="{Binding Problems}" IsVisible="{Binding HasProblems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="sys:String">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2"
+                               Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="accent" Content="Make the installers" Command="{Binding BuildCommand}" Margin="0,16,0,0" />
+              <TextBox Text="{Binding Log}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="160" Margin="0,12,0,0"
+                       FontFamily="Cascadia Mono,Consolas,Menlo,monospace" FontSize="12" />
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+      </TabControl>
+
+      <Border Grid.Column="1" Width="560" Padding="20,16" Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <ComboBox DockPanel.Dock="Right" ItemsSource="{x:Static vm:MainViewModel.PreviewPages}" SelectedItem="{Binding PreviewPage}" MinWidth="200" />
+            <TextBlock Text="Preview" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock DockPanel.Dock="Bottom" Classes="hint" Margin="0,12,0,0"
+                     Text="The installer as it looks on this computer. Clicking in it changes nothing on the computer." />
+          <Viewbox Stretch="Uniform" VerticalAlignment="Top">
+            <Border CornerRadius="8" ClipToBounds="True" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+              <ThemeVariantScope Name="PreviewScope" RequestedThemeVariant="{Binding PreviewTheme}">
+                <DockPanel Width="620" Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+                  <Border DockPanel.Dock="Top" Height="32" Padding="12,0" Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+                    <TextBlock Text="{Binding Preview.Title}" VerticalAlignment="Center" FontSize="12" />
+                  </Border>
+                  <views:SetupView DataContext="{Binding Preview}" Height="480" />
+                </DockPanel>
+              </ThemeVariantScope>
+            </Border>
+          </Viewbox>
+        </DockPanel>
+      </Border>
+
+    </Grid>
+  </DockPanel>
+</Window>

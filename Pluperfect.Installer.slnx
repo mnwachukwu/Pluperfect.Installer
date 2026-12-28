@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/build/">
+    <File Path="build/Dist.proj" />
+    <File Path="build/Icons.targets" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Pluperfect.Installer/Pluperfect.Installer.csproj" />
+    <Project Path="src/Pluperfect.Installer.Setup/Pluperfect.Installer.Setup.csproj" />
+    <Project Path="src/Pluperfect.Installer.SetupApp/Pluperfect.Installer.SetupApp.csproj" />
+    <Project Path="src/Pluperfect.Installer.Cli/Pluperfect.Installer.Cli.csproj" />
+    <Project Path="src/Pluperfect.Installer.Authoring/Pluperfect.Installer.Authoring.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pluperfect.Installer.Tests/Pluperfect.Installer.Tests.csproj" />
+  </Folder>
+</Solution>

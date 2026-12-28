@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Make the installers
+    # Only Windows can put the icon in the Windows setup program, and it makes the Linux and macOS installers too.
+    runs-on: windows-latest
+
+    steps:
+      # checkout and setup-dotnet are on v5, the versions this repository's build runs green on.
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Make the installers
+        shell: pwsh
+        run: dotnet msbuild build/Dist.proj -t:Installers "-p:Version=$($env:GITHUB_REF_NAME.Substring(1))" -nologo
+
+      - name: Attach them to a release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem artifacts/dist).FullName --title $env:GITHUB_REF_NAME --generate-notes

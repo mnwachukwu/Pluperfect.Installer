@@ -1,0 +1,71 @@
+{
+  "app": {
+    "id": "pluperfect-installer",
+    "name": "Pluperfect Installer",
+    "publisher": "",
+    "identifier": "dev.pluperfect.installer",
+    "version": "1.0.0"
+  },
+  "look": {
+    "icon": "art/icon.png",
+    "accent": "",
+    "theme": "Computer"
+  },
+  "license": "LICENSE",
+  "openWhenFinished": true,
+  "quietInstall": true,
+  "linuxCategories": "Development;",
+  "files": [],
+  "platforms": {
+    "win-x64": {
+      "program": "Pluperfect.Installer.Authoring",
+      "files": [
+        {
+          "from": "artifacts/win-x64/app",
+          "to": "",
+          "part": ""
+        }
+      ]
+    },
+    "osx-x64": {
+      "program": "Pluperfect.Installer.Authoring",
+      "files": [
+        {
+          "from": "artifacts/osx-x64/app",
+          "to": "",
+          "part": ""
+        }
+      ]
+    },
+    "linux-x64": {
+      "program": "Pluperfect.Installer.Authoring",
+      "files": [
+        {
+          "from": "artifacts/linux-x64/app",
+          "to": "",
+          "part": ""
+        }
+      ]
+    }
+  },
+  "parts": [],
+  "shortcuts": [
+    {
+      "name": "Pluperfect Installer",
+      "program": "Pluperfect.Installer.Authoring",
+      "menu": true,
+      "desktop": true
+    }
+  ],
+  "fileTypes": [
+    {
+      "extension": ".installer",
+      "description": "Installer project",
+      "mimeType": ""
+    }
+  ],
+  "output": {
+    "folder": "artifacts/dist",
+    "fileName": ""
+  }
+}
