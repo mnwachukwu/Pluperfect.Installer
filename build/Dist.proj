@@ -10,7 +10,8 @@
     <Root>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</Root>
     <Artifacts>$(Root)artifacts/</Artifacts>
     <Runtimes Condition="'$(Runtimes)' == ''">win-x64;linux-x64;osx-x64</Runtimes>
-    <SingleFile>--self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true</SingleFile>
+    <!-- The analyzer would add Microsoft.NET.ILLink.Tasks, versioned by the installed SDK, to the lock files. -->
+    <SingleFile>--self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:EnableSingleFileAnalyzer=false</SingleFile>
     <VersionProperty Condition="'$(Version)' != ''">-p:Version=$(Version)</VersionProperty>
     <VersionOption Condition="'$(Version)' != ''">--version $(Version)</VersionOption>
     <HostRuntime Condition="$([MSBuild]::IsOSPlatform('Windows'))">win-x64</HostRuntime>

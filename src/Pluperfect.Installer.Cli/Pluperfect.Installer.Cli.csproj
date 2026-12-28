@@ -6,8 +6,6 @@
     <AssemblyName>pluperfect-installer</AssemblyName>
     <IsPackable>false</IsPackable>
     <RuntimeIdentifiers>win-x64;linux-x64;osx-x64</RuntimeIdentifiers>
-    <!-- Always on, as a single-file publish turns it on; otherwise that publish changes the lock file. -->
-    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
   </PropertyGroup>
 
   <Import Project="..\..\build\Icons.targets" />
