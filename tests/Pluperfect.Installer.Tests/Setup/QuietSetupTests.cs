@@ -9,10 +9,14 @@ public class QuietSetupTests
 
     private SetupHome _home = null!;
     private CarriedRelease? _carried;
-    private readonly StringWriter _errors = new();
+    private StringWriter _errors = null!;
 
     [SetUp]
-    public void SetUp() => _home = new SetupHome().Carry("1.0.0", ("App.exe", "one"));
+    public void SetUp()
+    {
+        _home = new SetupHome().Carry("1.0.0", ("App.exe", "one"));
+        _errors = new StringWriter();
+    }
 
     [TearDown]
     public void TearDown()

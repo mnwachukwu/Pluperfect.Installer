@@ -80,7 +80,7 @@ public class InstallerBuilderTests
     {
         var made = Build("win-x64");
 
-        Assert.That(made, Is.EqualTo(new[] { _home["dist/sample-1.0.0-win-x64-Setup.exe"] }));
+        Assert.That(made, Is.EqualTo(new[] { _home[Path.Combine("dist", "sample-1.0.0-win-x64-Setup.exe")] }));
         var carried = Open(made[0], "win-x64");
         byte[] program = File.ReadAllBytes(made[0]).AsSpan(0, (int)CarriedRelease.ProgramSize(made[0])).ToArray();
         Assert.Multiple(() =>
@@ -111,7 +111,7 @@ public class InstallerBuilderTests
     {
         var made = Build("win-x64", Project with { Output = new ProjectOutput { Folder = "out", FileName = "Sample" } });
 
-        Assert.That(made, Is.EqualTo(new[] { _home["out/Sample-1.0.0-win-x64-Setup.exe"] }));
+        Assert.That(made, Is.EqualTo(new[] { _home[Path.Combine("out", "Sample-1.0.0-win-x64-Setup.exe")] }));
     }
 
     [Test]
@@ -119,7 +119,7 @@ public class InstallerBuilderTests
     {
         var made = Build("linux-x64");
 
-        Assert.That(made, Is.EqualTo(new[] { _home["dist/sample-1.0.0-linux-x64-Setup.tar.gz"] }));
+        Assert.That(made, Is.EqualTo(new[] { _home[Path.Combine("dist", "sample-1.0.0-linux-x64-Setup.tar.gz")] }));
         string setup = Path.Combine(Unpack(made[0]), "sample-Setup");
         var carried = Open(setup, "linux-x64");
         Assert.That(carried.Manifest.Files.Select(f => (f.Path, f.Executable)), Is.EqualTo(new[] { ("App", true), ("docs/readme.txt", false) }));
@@ -131,7 +131,7 @@ public class InstallerBuilderTests
     {
         var made = Build("osx-x64");
 
-        Assert.That(made, Is.EqualTo(new[] { _home["dist/sample-1.0.0-osx-x64-Setup.tar.gz"] }));
+        Assert.That(made, Is.EqualTo(new[] { _home[Path.Combine("dist", "sample-1.0.0-osx-x64-Setup.tar.gz")] }));
         string app = Path.Combine(Unpack(made[0]), "Sample App Setup.app");
         var carried = Open(Path.Combine(app, MacApp.Programs, "Sample App Setup"), "osx-x64");
         Assert.Multiple(() =>

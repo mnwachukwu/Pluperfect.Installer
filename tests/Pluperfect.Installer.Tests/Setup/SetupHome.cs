@@ -13,13 +13,16 @@ internal sealed class SetupHome : IDisposable
 
     private readonly TempFolder _home = new TempFolder("setup").Make();
 
-    public SetupHome() => Paths = new SetupPaths(_home["Programs/Sample App"], _home["remembered/sample.json"]);
+    private int _carried;
+
+    public SetupHome() => Paths = new SetupPaths(_home[Path.Combine("Programs", "Sample App")], _home[Path.Combine("remembered", "sample.json")]);
 
     public SetupPaths Paths { get; }
 
     public FakeDesktop Desktop { get; } = new();
 
-    public string Installer => _home["Sample-Setup.exe"];
+    /// <summary>The installer last carried. Each is a new file, since Windows cannot replace one that is open.</summary>
+    public string Installer => _home[$"Sample-Setup-{_carried}.exe"];
 
     public const string ProgramBytes = "MZ the setup program";
 
@@ -33,6 +36,7 @@ internal sealed class SetupHome : IDisposable
     public SetupHome Carry(string version, SetupInfo info, params (string Path, string Text, string? Part)[] files)
     {
         var carried = files.Select(f => CarriedFile.Made(f.Path, Encoding.UTF8.GetBytes(f.Text)) with { Part = f.Part }).ToList();
+        _carried++;
         OfflineInstaller.Make(Encoding.UTF8.GetBytes(ProgramBytes), info, ReleaseManifest.ThisPlatform, version, files[0].Path, carried, Installer);
         return this;
     }
